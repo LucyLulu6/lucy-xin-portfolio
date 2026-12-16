@@ -1419,3 +1419,21 @@ html[lang^='zh'] .interest-item--left .interest-gallery__dots{justify-content:fl
   #work .featured-link span { bottom: -38px; right: 8px; font-size: .7rem; padding: 6px 9px; }
   #work .featured-anchor-preview img { object-fit: cover; object-position: top; }
 }
+
+/* Optional prototype walkthroughs follow the main case study. */
+.case-extra.case-role-films-section {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 22px max(24px, calc((100% - 1180px) / 2));
+  background: #efede7;
+  color: #232124;
+}
+.case-extra summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.case-extra summary:focus-visible { outline: 2px solid #415a92; outline-offset: 3px; }
+.case-extra .case-role-films { width: 100%; margin: 18px 0 4px; }
+
+.case-showcase--geeellink .case-showcase__desktop--main { top: 24%; right: 0; width: min(60vw, 1040px); }
+@media (max-width: 840px) {
+  .case-showcase--geeellink .case-showcase__desktop--main { top: 48%; right: 24px; width: calc(100% - 48px); }
+}
