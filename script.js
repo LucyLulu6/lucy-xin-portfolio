@@ -481,7 +481,7 @@
       const fallback = fallbackSlides[slideIndex % fallbackSlides.length];
       if (!tab) return tabOrFallback;
       return {
-        label: tab.textContent.trim() || fallback.label,
+        label: qs('.featured-tab-title', tab)?.textContent.trim() || tab.textContent.trim() || fallback.label,
         title: tab.dataset.title || fallback.title,
         description: tab.dataset.description || fallback.description,
         image: tab.dataset.image || fallback.image,
@@ -502,9 +502,9 @@
     });
     let index = 0;
     let transitionTimer = 0;
-    let autoplayTimer = 0;
-    let autoplayPaused = false;
     const featuredChinese = {
+      'One handoff, two dates': '交接到底是周三，还是周五？',
+      'Check what the team agreed, clarify what’s still open, and update the shared task with the decision attached.': '看清团队说定了什么。有疑问就先问，再把决定和依据一起写进共享任务。',
       'Designing control into AI video production': '为 AI 视频制作建立清晰可控的工作流',
       'Designing trust into custom furniture commissions': '为定制家具委托建立透明与信任',
       'Designing a clearer digital home for an education consultancy': '为教育咨询机构打造清晰可信的数字门户',
@@ -521,8 +521,6 @@
       '12-week, five-person course project · Team lead · 10 interviews · 10 usability sessions · Instructor score 93/100': '12 周五人课程项目 · 团队负责人 · 10 次访谈 · 10 次可用性测试 · 课程成绩 93/100',
       '4-week team strategy project · Funnel diagnosis, channel roles, seasonal campaign direction, and a phased roadmap.': '4 周团队策略项目 · 漏斗诊断、渠道定位、季节性活动方向与分阶段路线图。'
     };
-    const carousel = qs('[data-work-carousel]', section);
-    const progress = qs('.carousel-progress', section);
 
     const render = (nextIndex, immediate = false) => {
       index = (nextIndex + slides.length) % slides.length;
@@ -549,56 +547,46 @@
             remote.src = remoteSource;
           }
         };
-        setMockupImage(mockupPrimary, slide.primary, slide.primaryFallback, slide.primaryRemote);
-        setMockupImage(mockupSecondary, slide.secondary, slide.secondaryFallback, slide.secondaryRemote);
-        setMockupImage(mockupTertiary, slide.tertiary, slide.tertiaryFallback, slide.tertiaryRemote);
+        if (slide.mockup !== 'anchor') {
+          setMockupImage(mockupPrimary, slide.primary, slide.primaryFallback, slide.primaryRemote);
+          setMockupImage(mockupSecondary, slide.secondary, slide.secondaryFallback, slide.secondaryRemote);
+          setMockupImage(mockupTertiary, slide.tertiary, slide.tertiaryFallback, slide.tertiaryRemote);
+        }
         const isChinese = doc.documentElement.lang.startsWith('zh');
         if (mockupLabel) mockupLabel.textContent = isChinese ? (featuredChinese[slide.mockupLabel] || slide.mockupLabel) : slide.mockupLabel;
         if (title) title.textContent = isChinese ? (featuredChinese[slide.title] || slide.title) : slide.title;
         if (description) description.textContent = isChinese ? (featuredChinese[slide.description] || slide.description) : slide.description;
         if (count) count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
-        if (link) { link.href = slide.href; link.setAttribute('aria-label', `View ${slide.label}: ${slide.title}`); }
+        if (link) {
+          link.href = slide.href;
+          link.setAttribute('aria-label', isChinese ? `查看 ${slide.label} 案例` : `View ${slide.label} case study`);
+        }
+        const activeTab = tabs[index];
+        if (activeTab?.id) stage?.setAttribute('aria-labelledby', activeTab.id);
         tabs.forEach((tab, tabIndex) => {
           const selected = tabIndex === index;
           tab.classList.toggle('is-active', selected);
           tab.setAttribute('aria-selected', String(selected));
-          tab.setAttribute('aria-label', `${String(tabIndex + 1).padStart(2, '0')}: ${slides[tabIndex].label}`);
+          tab.tabIndex = selected ? 0 : -1;
         });
         win.requestAnimationFrame(() => nodes.forEach((node) => node.classList.remove('is-changing')));
       }, immediate || reduceMotion.matches ? 0 : 250);
     };
     doc.addEventListener('portfolio-language-change', () => render(index, true));
-    const stopAutoplay = () => {
-      win.clearTimeout(autoplayTimer);
-      progress?.classList.remove('is-playing');
-    };
-    const scheduleAutoplay = () => {
-      stopAutoplay();
-      if (autoplayPaused || reduceMotion.matches || doc.hidden) return;
-      if (progress) {
-        void progress.offsetWidth;
-        progress.classList.add('is-playing');
-      }
-      autoplayTimer = win.setTimeout(() => {
-        render(index + 1);
-        scheduleAutoplay();
-      }, 3000);
-    };
-    const select = (nextIndex) => { render(nextIndex); scheduleAutoplay(); };
-    tabs.forEach((tab, tabIndex) => tab.addEventListener('click', () => select(tabIndex)));
-    prev?.addEventListener('click', () => select(index - 1));
-    next?.addEventListener('click', () => select(index + 1));
-    carousel?.addEventListener('pointerenter', () => { autoplayPaused = true; stopAutoplay(); });
-    carousel?.addEventListener('pointerleave', () => { autoplayPaused = false; scheduleAutoplay(); });
-    carousel?.addEventListener('focusin', () => { autoplayPaused = true; stopAutoplay(); });
-    carousel?.addEventListener('focusout', (event) => {
-      if (carousel.contains(event.relatedTarget)) return;
-      autoplayPaused = false;
-      scheduleAutoplay();
+    tabs.forEach((tab, tabIndex) => {
+      tab.addEventListener('click', () => render(tabIndex, true));
+      tab.addEventListener('keydown', (event) => {
+        const destinations = { ArrowLeft: tabIndex - 1, ArrowRight: tabIndex + 1, Home: 0, End: tabs.length - 1 };
+        if (!Object.hasOwn(destinations, event.key)) return;
+        event.preventDefault();
+        const destination = (destinations[event.key] + tabs.length) % tabs.length;
+        render(destination, true);
+        tabs[destination].focus();
+      });
     });
-    doc.addEventListener('visibilitychange', scheduleAutoplay);
+    prev?.addEventListener('click', () => render(index - 1, true));
+    next?.addEventListener('click', () => render(index + 1, true));
     render(0, true);
-    scheduleAutoplay();
   }
 
   function initPlayground() {
@@ -1298,13 +1286,13 @@
     qsa('[data-i18n]').forEach((node) => { english[node.dataset.i18n] = node.textContent; });
     const chinese = {
       heroEyebrow: 'AI 产品设计师 · 用户研究 · 系统思维',
-      heroIntro: '多伦多 AI 产品设计师，专注于将复杂的 AI 工作流转化为清晰、可控、以人为本的产品体验。',
+      heroIntro: '我在多伦多做 AI 产品设计，关注怎样让复杂的 AI 工具和跨团队协作流程更好用。',
       education: '多伦多大学信息学硕士 — 用户体验设计',
       selectedWork: '查看精选项目 ↓',
       aboutMe: '关于我',
       proofTitle: '研究 → 定义 → 设计 → 验证',
       proofCopy: '我的工作横跨用户研究、产品策略、交互设计与验证，帮助用户更清楚地理解、引导和信任新兴技术。',
-      workIntro: '这些精选项目呈现我在复杂 AI 工作流、双边服务平台、移动端自动化体验、真实客户网站与数字品牌策略中的设计能力。',
+      workIntro: '从 AI 视频制作、团队协作，到定制服务和日常记账。',
       playIntro: '一组持续更新的 AI 视觉实验：通过制作、测试与迭代，探索电影海报、编辑构图、图像系统与视觉叙事。',
       creativeCopy: '版画、雕塑与材料实验让我的视觉实践保持触觉，也训练我观察对比、重复、留白与每一道痕迹承载的意义。',
       visualCopy: '通过摄影、绘画和 AI 辅助实验，探索真实与想象中的世界如何被观察、构成和记忆。',
@@ -1404,6 +1392,9 @@
     };
     Object.assign(genericChinese, {
       'Skip to content':'跳到主要内容','LinkedIn ↗':'LinkedIn ↗','Scroll':'向下滚动','Intro':'简介','For anyone':'写给每一位访客','Recruiters':'招聘者','Product Designers':'产品设计师','PMs & Engineers':'产品经理与工程师',
+      'Cross-team collaboration':'跨团队协作',
+      'Custom Commission Platform':'定制家具服务平台',
+      'AI Video Production Workflow':'AI 视频制作工作流',
       'Toronto-based AI Product Designer turning complex AI workflows into clear, controllable human experiences.':'坐标多伦多的 AI 产品设计师，致力于将复杂的 AI 工作流程转化为清晰、可控、以人为本的体验。','Master of Information — UX Design, University of Toronto':'多伦多大学信息学硕士 — UX 设计方向','AI Product Design':'AI 产品设计','UX Research':'用户研究','Complex Workflows':'复杂工作流','B2B Systems':'B2B 系统','Product Strategy':'产品策略','Interaction Design':'交互设计','Prototyping':'原型设计',
       'I’m Lucy — an AI Product Designer who turns complex workflows into clear, controllable, and trustworthy human experiences.':'我是 Lucy，一名 AI 产品设计师。我擅长将复杂工作流程梳理成清晰、可控且值得信任的体验。','Selected projects across AI production, service platforms, personal finance, and digital brand experience. Each case study focuses on a different design challenge.':'这些精选项目涵盖 AI 生产工作流、服务平台、个人财务与数字品牌体验，每个案例都聚焦一类不同的设计挑战。','ACQUISITION SYSTEM':'获客系统','Discover → Evaluate → Visit':'发现 → 了解 → 到店',
       'A working lab for AI-assisted products, prototypes, and visual systems—where I learn by making, testing, and iterating in public.':'这是一个持续更新的 AI 视觉实验集合：我在制作、测试和迭代中探索新的视觉表达。','Open the film poster series':'打开电影海报系列','Open the food poster series':'打开美食海报系列','02 projects · Responsive systems':'2 个项目 · 响应式系统','02 case studies · Product UI':'2 个案例 · 产品界面','Watercolor · Illustration':'水彩 · 插画','Understand the real system, frame the right problem, make decisions visible, and validate before assuming.':'理解真实系统，定义正确问题，让设计决策可见，并用验证取代假设。','A Little More About Me':'再多了解我一点','I enjoy designing systems and making things by hand.':'我喜欢设计系统，也喜欢亲手把想法做出来。','Outside product work, I sew, crochet, bake, read mystery novels, travel, and photograph small moments that make me stop and look.':'在产品设计之外，我喜欢缝纫、钩织、烘焙、阅读推理小说和旅行，也喜欢用镜头留住那些让我停下来多看一眼的瞬间。','Still making':'持续创作中','More is on the way.':'新的作品，正在路上。','I’m always experimenting, learning, and adding new work. Come back soon to see what takes shape next.':'我会持续实验、学习和更新作品。欢迎再回来看看，下一个想法会成长成什么模样。','© 2026 Lucy Xin Liu. All rights reserved.':'© 2026 Lucy Xin Liu。保留所有权利。',
@@ -1559,11 +1550,17 @@
       'launch seasonal creative within the shared channel logic.':'在统一的渠道逻辑中推出季节性创意内容。',
       'measure reach, qualified site visits, store-intent actions, and campaign learning.':'衡量触达、有效网站访问、到店意向行为与活动学习成果。'
     });
+    const pageTranslations = qsa('[data-zh], [data-alt-zh], [data-aria-zh]').map((node) => ({
+      node,
+      text: node.hasAttribute('data-zh') ? node.textContent : null,
+      alt: node.getAttribute('alt'),
+      label: node.getAttribute('aria-label')
+    }));
     const textRecords = [];
     const recordedTextNodes = new WeakSet();
     const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
-        if (!node.nodeValue.trim() || node.parentElement?.closest('script,style,[data-i18n],[data-no-translate]')) return NodeFilter.FILTER_REJECT;
+        if (!node.nodeValue.trim() || node.parentElement?.closest('script,style,[data-i18n],[data-zh],[data-no-translate]')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -1587,6 +1584,11 @@
         if (value) node.textContent = value;
       });
       translateLooseText(current);
+      for (const { node, text, alt, label } of pageTranslations) {
+        if (text !== null) node.textContent = current === 'zh' ? node.dataset.zh : text;
+        if (node.dataset.altZh) node.alt = current === 'zh' ? node.dataset.altZh : alt || '';
+        if (node.dataset.ariaZh) node.setAttribute('aria-label', current === 'zh' ? node.dataset.ariaZh : label || '');
+      }
       doc.documentElement.lang = current === 'zh' ? 'zh-CN' : 'en';
       toggles.forEach((toggle) => {
         toggle.textContent = current === 'zh' ? '中文 / EN' : 'EN / 中文';
@@ -1619,7 +1621,7 @@
     const registerDynamicText = (root) => {
       const dynamicWalker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
-          if (recordedTextNodes.has(node) || !node.nodeValue.trim() || node.parentElement?.closest('script,style,[data-i18n],[data-no-translate]')) return NodeFilter.FILTER_REJECT;
+          if (recordedTextNodes.has(node) || !node.nodeValue.trim() || node.parentElement?.closest('script,style,[data-i18n],[data-zh],[data-no-translate]')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -1748,6 +1750,7 @@
     const routeName = decodeURIComponent(pathName.split('/').pop() || 'index');
     const currentPage = routeName.includes('.') ? routeName : `${routeName}.html`;
     const projects = {
+      'anchor.html': { title: 'Anchor', subtitle: 'Cross-team collaboration', image: 'images/lucy/case-studies/anchor/date-review.webp', fit: 'contain' },
       'geeellink.html': { title: 'Geeelink', subtitle: 'AI Video Production Workflow', image: 'images/lucy/case-studies/geeellink/hifi/storyboard.png' },
       'ourjourneyman.html': { title: 'OurJourneyMan', subtitle: 'Custom Commission Platform', image: 'images/lucy/case-studies/ourjourneyman/ourjourneyman-mockup.png', fit: 'contain' },
       'snapbudget.html': { title: 'SnapBudget', subtitle: 'Low-effort Expense Capture', image: 'images/lucy/case-studies/snapbudget/snapbudget-mockup.jpg', fit: 'contain' },
@@ -1761,7 +1764,8 @@
       'hiyogurt.html': `<section class="case-showcase case-showcase--hiyogurt" aria-label="Hi Yogurt acquisition strategy preview"><div class="case-showcase__copy"><small>DIGITAL ACQUISITION STRATEGY</small><h2>Hi Yogurt</h2><p>Turning seasonal discovery into a connected path to store.</p></div><figure class="case-showcase__strategy"><img src="images/lucy/case-studies/hiyogurt/source/campaign-concept.png" alt="Warm bubble tea or cool yogurt seasonal campaign concept"></figure><span class="case-showcase__scroll">Scroll to unpack the work ↓</span></section>`
     };
     const relatedOrder = {
-      'geeellink.html': ['ourjourneyman.html', 'snapbudget.html'],
+      'geeellink.html': ['anchor.html', 'ourjourneyman.html'],
+      'anchor.html': ['ourjourneyman.html', 'geeellink.html'],
       'ourjourneyman.html': ['geeellink.html', 'snapbudget.html'],
       'snapbudget.html': ['ourjourneyman.html', 'ide-web-design.html'],
       'ide-web-design.html': ['geeellink.html', 'snapbudget.html'],
@@ -1803,6 +1807,7 @@
       });
     }
     const blocks = qsa('.case-block:not(.case-role-films-section)', page);
+    if (!blocks.length) return;
     const header = qs('.site-header', page);
 
     const sectionNav = doc.createElement('nav');

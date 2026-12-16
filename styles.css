@@ -1379,3 +1379,43 @@ html[lang^='zh'] .interest-item--left .interest-gallery__dots{justify-content:fl
   .home-about__copy>p:not(.eyebrow){font-size:17px;line-height:1.7}
   html[lang^='zh'] .home-about__copy h2{font-size:clamp(36px,10.5vw,52px);line-height:1.22}
 }
+
+/* Featured project index and Anchor preview */
+#work .featured-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#work .featured-tab-title, #work .featured-tab-summary { display: block; }
+#work .featured-tab-title { color: #f2f2f2; font-weight: 600; }
+#work .featured-tab-summary { margin-top: 4px; color: #b8b8ba; font-size: .78rem; line-height: 1.35; }
+#work .featured-more { display: flex; flex-wrap: wrap; gap: 9px 20px; margin: 10px 0 0; color: #b8b8ba; font-size: .84rem; }
+#work .featured-more a { color: #eee; text-decoration: underline; text-decoration-color: #ffffff65; text-underline-offset: 3px; }
+#work :is(.featured-more a, .featured-link, [data-featured-tab]):focus-visible { outline: 2px solid #c8dcfd; outline-offset: 4px; }
+#work .featured-link span {
+  position: absolute; right: 15px; bottom: 13px; padding: 8px 12px; border: 1px solid #ffffff65;
+  border-radius: 24px; background: #111721e8; color: #fff; font-size: .77rem; white-space: nowrap;
+}
+#work .featured-link:is(:hover, :focus-visible) span { background: #eef3fa; color: #121b27; }
+#work .featured-anchor-preview { display: none; }
+#work .is-anchor { background: radial-gradient(ellipse at 65% 25%, #314f7d, transparent 65%), #101c33; }
+#work .is-anchor :is(.featured-mockup__device, .featured-mockup__halo) { display: none; }
+#work .is-anchor .featured-anchor-preview {
+  position: absolute; inset: 8% 6% 25%; display: grid; grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
+  align-items: center; gap: clamp(14px, 3vw, 46px); padding: 0 3%; color: #f4f7ff;
+}
+#work .featured-anchor-dates { display: grid; gap: 10px; }
+#work .featured-anchor-dates div { padding: 9px 12px; border: 1px solid #94aacd; border-radius: 9px; background: #152744; }
+#work .featured-anchor-dates div:last-child { background: #dfebff; color: #183057; }
+#work .featured-anchor-dates span, #work .featured-anchor-dates strong { display: block; line-height: 1.3; }
+#work .featured-anchor-dates span { font-size: clamp(.7rem, 1vw, .92rem); }
+#work .featured-anchor-dates strong { font-size: clamp(.92rem, 2vw, 1.85rem); }
+#work .featured-anchor-preview img {
+  width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center; filter: drop-shadow(0 12px 25px #0a1126a0);
+}
+@media (max-width: 780px) {
+  #work .featured-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #work .is-anchor .featured-anchor-preview { inset: 5% 12% 32%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 0; }
+  #work .featured-anchor-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #work .featured-anchor-dates div { padding: 7px 8px; }
+  #work .featured-link span { bottom: -38px; right: 8px; font-size: .7rem; padding: 6px 9px; }
+  #work .featured-anchor-preview img { object-fit: cover; object-position: top; }
+}
