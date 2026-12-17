@@ -112,4 +112,3 @@ html[lang="zh-CN"] .anchor-section h2 { font-size: clamp(2rem, 4vw, 3.7rem); lin
 @media (max-width: 480px) {
   .anchor-timeline li { grid-template-columns: minmax(0, 1fr); gap: 3px; }
 }
-.anchor-process-context { max-width: 72ch; padding: 0 0 16px; }
