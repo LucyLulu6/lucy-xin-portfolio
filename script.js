@@ -503,8 +503,8 @@
     let index = 0;
     let transitionTimer = 0;
     const featuredChinese = {
-      'One handoff, two dates': '交接到底是周三，还是周五？',
-      'Check what the team agreed, clarify what’s still open, and update the shared task with the decision attached.': '看清团队说定了什么。有疑问就先问，再把决定和依据一起写进共享任务。',
+      'Chat says Friday. The task says Wednesday.': '群聊说周五，任务写周三',
+      'Put the agreed change on the task so the next person can see why it changed.': '把说定的事写回任务，让接手的人也能看到为什么改。',
       'Designing control into AI video production': '为 AI 视频制作建立清晰可控的工作流',
       'Designing trust into custom furniture commissions': '为定制家具委托建立透明与信任',
       'Designing a clearer digital home for an education consultancy': '为教育咨询机构打造清晰可信的数字门户',
@@ -1292,7 +1292,7 @@
       aboutMe: '关于我',
       proofTitle: '研究 → 定义 → 设计 → 验证',
       proofCopy: '我的工作横跨用户研究、产品策略、交互设计与验证，帮助用户更清楚地理解、引导和信任新兴技术。',
-      workIntro: '从 AI 视频制作、团队协作，到定制服务和日常记账。',
+      workIntro: '三个项目，看我怎么做 AI 工具、团队协作和服务设计。',
       playIntro: '一组持续更新的 AI 视觉实验：通过制作、测试与迭代，探索电影海报、编辑构图、图像系统与视觉叙事。',
       creativeCopy: '版画、雕塑与材料实验让我的视觉实践保持触觉，也训练我观察对比、重复、留白与每一道痕迹承载的意义。',
       visualCopy: '通过摄影、绘画和 AI 辅助实验，探索真实与想象中的世界如何被观察、构成和记忆。',
